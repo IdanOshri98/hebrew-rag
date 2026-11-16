@@ -4,10 +4,17 @@ from supabase import create_client
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
+import argparse
 
-CHUNKS_PATH = Path("data/chunks.jsonl")
+parser = argparse.ArgumentParser(description="Embed chunks and save them to Supabase.")
+parser.add_argument("--size", type=int, choices=(300, 900))
+args = parser.parse_args()
+
+suffix = "" if args.size is None else f"_{args.size}"
+CHUNKS_PATH = Path(f"data/chunks{suffix}.jsonl")
+TABLE_NAME = f"chunks{suffix}"
+
 BATCH_SIZE = 100
-
 
 def load_chunks():
     with CHUNKS_PATH.open(encoding="utf-8") as file:
@@ -52,7 +59,7 @@ for start in range(0, len(chunks), BATCH_SIZE):
             "embedding": item.embedding,
         })
         
-    supabase.table("chunks").upsert(rows, on_conflict="id").execute()
+    supabase.table(TABLE_NAME).upsert(rows, on_conflict="id").execute()
 
     print(f"Saved {start + len(batch)}/{len(chunks)}")
 

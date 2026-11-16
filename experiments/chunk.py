@@ -148,7 +148,7 @@ def split_into_chunks(
 
     return add_overlap(chunks, max_tokens, overlap_tokens)
 
-def chunk_document(document):
+def chunk_document(document, max_tokens=MAX_TOKENS):
     content = document["content"]
 
     # Remove embedded MediaWiki chart styles
@@ -163,7 +163,7 @@ def chunk_document(document):
     chunks = []
 
     for section in sections:
-        section_chunks = split_into_chunks(section["text"])
+        section_chunks = split_into_chunks(section["text"], max_tokens=max_tokens)
 
         for text in section_chunks:
             chunk = {
@@ -179,7 +179,7 @@ def chunk_document(document):
 
     return chunks
 
-def save_all_chunks(input_dir="data/clean", output_path="data/chunks.jsonl"):
+def save_all_chunks(input_dir="data/clean", output_path="data/chunks.jsonl", *, max_tokens=MAX_TOKENS,):
     input_files = sorted(Path(input_dir).glob("*.json"))
     output_file = Path(output_path)
     output_file.parent.mkdir(parents=True, exist_ok=True)
@@ -192,7 +192,7 @@ def save_all_chunks(input_dir="data/clean", output_path="data/chunks.jsonl"):
             with file_path.open("r", encoding="utf-8") as file:
                 document = json.load(file)
 
-            chunks = chunk_document(document)
+            chunks = chunk_document(document, max_tokens=max_tokens)
 
             for chunk in chunks:
                 output.write(json.dumps(chunk, ensure_ascii=False) + "\n")
