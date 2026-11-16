@@ -4,7 +4,7 @@ import time
 
 from anthropic import Anthropic
 
-from retrieval import generate_answer, retrieve
+from retrieval import generate_answer, retrieve, translate_query
 from settings import settings
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -12,10 +12,16 @@ NO_INFO = "לא מצאתי מידע על זה במקורות"
 
 
 
-def collect_case(item, llm):
+def collect_case(item, llm, *, chunk_size=600, search_mode="vector"):
     question = item["question"].strip()
     started = time.perf_counter()
-    chunks, embedding_tokens = retrieve(question, k=5, include_usage=True)
+    
+    search_query = question
+    translation_usage = None
+    if search_mode in ("translated_vector", "hybrid"):
+        search_query, translation_usage = translate_query(question, llm)
+    
+    chunks, embedding_tokens = retrieve(search_query, k=5, include_usage=True, chunk_size=chunk_size, hybrid=search_mode == "hybrid")
      
     if chunks:
         answer, usage = generate_answer(question,chunks,llm)
@@ -27,15 +33,19 @@ def collect_case(item, llm):
 
     input_tokens = usage.input_tokens if usage else 0
     output_tokens = usage.output_tokens if usage else 0
+    
+    translation_input_tokens = translation_usage.input_tokens if translation_usage else 0
+    translation_output_tokens = translation_usage.output_tokens if translation_usage else 0
 
     cost_usd = (
         embedding_tokens * 0.02
-        + input_tokens * 1.00
-        + output_tokens * 5.00
+        + (input_tokens + translation_input_tokens) * 1.00
+        + (output_tokens + translation_output_tokens) * 5.00
     ) / 1_000_000
     
     return {
         "question": question,
+        "search_query": search_query,
         "expected_answer": item["expected_answer"],
         "system_answer": answer,
         "latency_ms": latency_ms,

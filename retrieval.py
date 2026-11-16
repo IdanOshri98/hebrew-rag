@@ -12,29 +12,64 @@ supabase = create_client(
     settings.supabase_key.get_secret_value(),
 )
 
+MATCH_FUNCTIONS = {
+    300: "match_chunks_300",
+    600: "match_chunks",
+    900: "match_chunks_900",
+}
+
 ## מציאת קטעים
 ## הפונקציה הופכת שאלה לוקטור ומוצאת את חמשת הקטעים בדאטה שהכי קרובים אליו
-def retrieve(question, k=5, include_usage=False):
+def retrieve(question, k=5, include_usage=False,  *, chunk_size=600, hybrid=False):
+    if hybrid and chunk_size != 600:
+        raise ValueError("Hybrid search is configured for 600-token chunks.")
+    
     embedding_res = openai_client.embeddings.create(
         model="text-embedding-3-small",
         input=question,
         dimensions=1536
     )
     
-    query_embedding = embedding_res.data[0].embedding
+    params = {
+        "query_embedding": embedding_res.data[0].embedding,
+        "match_count": k,
+    }
     
-    search_res = supabase.rpc(
-        "match_chunks",
-        {
-            "query_embedding": query_embedding,
-            "match_count": k,
-        },
-    ).execute()
+    if hybrid:  
+        match_function = "match_chunks_hybrid"
+        params["query_text"] = question
+    else:
+        match_function = MATCH_FUNCTIONS[chunk_size]
+
+    search_res = supabase.rpc(match_function, params).execute()
     
     if include_usage:
         return search_res.data, embedding_res.usage.total_tokens
 
     return search_res.data
+
+def translate_query(question, llm):
+    response = llm.messages.create(
+        model="claude-haiku-4-5",
+        max_tokens=256,
+        system=(
+            "Translate the Hebrew search question into English. "
+            "Preserve names already written in Latin script, including accents. "
+            "For names written in Hebrew, use their established spelling when known. "
+            "Preserve the meaning of the question. "
+            "Return only the translated question, without answering it."
+        ),
+        messages=[{"role": "user", "content": question}],
+    )
+
+    translated = "".join(
+        block.text for block in response.content if block.type == "text"
+    ).strip()
+
+    if not translated or response.stop_reason == "max_tokens":
+        raise ValueError("Query translation was empty or incomplete.")
+
+    return translated, response.usage
 
 ## מכינים את מה שקלוד יקרא
 ## מקבלת שאלה ואת הקטעים שנשלפו ומחזירה מחרוזתת - הפרומפט. הפרומפט מכיל את ההוראות, השאלה ואת הקטעים ממוספרים.

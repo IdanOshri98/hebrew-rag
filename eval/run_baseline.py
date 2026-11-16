@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from statistics import mean
+import argparse
 
 from anthropic import Anthropic
 
@@ -12,9 +13,26 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Run the full RAG evaluation.")
+    parser.add_argument("--size", type=int, choices=(300, 600, 900), default=600)
+    
+    parser.add_argument(
+        "--search-mode",
+        choices=("vector", "translated_vector", "hybrid"),
+        help="Evaluate a search mode on Hebrew questions only.",
+    )
+    args = parser.parse_args()
+    
+    if args.search_mode is not None and args.size != 600:
+        parser.error("--search-mode requires --size 600")
+    
     golden_path = ROOT / "eval" / "golden.jsonl"
+    
     with golden_path.open(encoding="utf-8-sig") as file:
         items = [json.loads(line) for line in file if line.strip()]
+        
+    if args.search_mode is not None:
+        items = [item for item in items if item.get("lang") == "he"]
 
     instructions = (ROOT / "eval" / "judge_prompt.txt").read_text(
         encoding="utf-8-sig"
@@ -26,7 +44,7 @@ def main():
         print(f"[{number}/{len(items)}] {item['question']}", flush=True)
 
         expected_answer = item.get("expected_answer") or ""
-        case = collect_case({**item, "expected_answer": expected_answer}, llm)
+        case = collect_case({**item, "expected_answer": expected_answer}, llm, chunk_size=args.size, search_mode=args.search_mode or "vector",)
         case.pop("human_label", None)
 
         expected_urls = set(item["expected_urls"])
@@ -54,7 +72,15 @@ def main():
         )
         results.append(case)
 
-    output_path = ROOT / "results" / "baseline_full.jsonl"
+    output_name = (
+        "baseline_full.jsonl"
+        if args.size == 600
+        else f"chunks_{args.size}_full.jsonl"
+    )
+    if args.search_mode is not None:
+        output_name = f"hebrew_{args.search_mode}_600.jsonl"
+        
+    output_path = ROOT / "results" / output_name
     output_path.parent.mkdir(exist_ok=True)
     with output_path.open("w", encoding="utf-8") as file:
         for case in results:
