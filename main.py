@@ -1,3 +1,4 @@
+import os
 import time
 import logging
 import uuid 
@@ -8,10 +9,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from anthropic import Anthropic
-from settings import settings
-from retrieval import build_prompt, retrieve, generate_answer
 
-app = FastAPI()
+
+health_only = os.getenv("PUBLIC_HEALTH_ONLY") == "1"
+app = FastAPI(openapi_url=None) if health_only else FastAPI()
 
 logger  =logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -22,7 +23,19 @@ async def add_request_id(request: Request, call_next):
     
     request.state.request_id = request_id
     
+    if health_only and (request.method != "GET" or request.url.path != "/health"):
+        from fastapi.responses import JSONResponse
+        return JSONResponse({"detail": "Not found"}, status_code=404)
+
+    started = time.perf_counter()
     response = await call_next(request)
+    if request.url.path == "/health":
+        print(json.dumps({
+            "request_id": request_id,
+            "endpoint": "/health",
+            "status": response.status_code,
+            "latency_ms": round((time.perf_counter() - started) * 1000, 2),
+        }), flush=True)
     
     response.headers["X-Request-ID"] = request_id
     
@@ -31,6 +44,7 @@ async def add_request_id(request: Request, call_next):
 
 
 def get_llm():
+    from settings import settings
     return Anthropic(api_key = settings.anthropic_api_key.get_secret_value())
 
 def cost(usage):
@@ -207,6 +221,7 @@ def ask(body: AskRequest, req: Request, llm=Depends(get_llm)):
         raise HTTPException(status_code=400, detail="Question cannot be empty")
     
     no_info = "לא מצאתי מידע על זה במקורות"
+    from retrieval import retrieve, generate_answer
     chunks = retrieve(question, k=5)
     
     if not chunks:
