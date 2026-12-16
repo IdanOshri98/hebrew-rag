@@ -9,8 +9,8 @@ def run(question, llm, preview=False):
     start = time.perf_counter()
     translated, usage = translate_query(question, llm)
     candidates = retrieve(translated, k=20, chunk_size=600)
-    if not candidates:
-        raise RuntimeError("No candidates from match_chunks")
+    if candidates == []:
+        return []
     ranked = rerank_chunks(translated, candidates, top_n=5)
     if isinstance(ranked, tuple):
         ranked = ranked[0]
