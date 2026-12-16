@@ -1,0 +1,9 @@
+**
+!main.py
+!retrieval.py
+!settings.py
+!reranking.py
+!lambda_ask.py
+!pyproject.toml
+!uv.lock
+!rag_v2.py

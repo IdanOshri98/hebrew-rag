@@ -1,0 +1,9 @@
+FROM python:3.13-slim
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
+WORKDIR /app
+ENV AWS_LWA_PORT=8000 AWS_LWA_READINESS_CHECK_PATH=/health AWS_LWA_ASYNC_INIT=true PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project --no-cache
+COPY *.py ./
+CMD ["/app/.venv/bin/uvicorn","lambda_ask:app","--host","0.0.0.0","--port","8000","--no-access-log"]
