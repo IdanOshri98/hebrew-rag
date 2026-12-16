@@ -17,6 +17,7 @@ class FakeRes:
     content = [FakeTextBlock()]
     
 class FakeParseRes:
+    usage = FakeUsage()
     parsed_output = Classification(
         category="general",
         entities=["Python"],
