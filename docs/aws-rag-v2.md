@@ -23,8 +23,11 @@ even when retrieval succeeded.
 | Local evaluation | Recall@5 | MRR@5 | Answer accuracy |
 | --- | ---: | ---: | ---: |
 | Baseline | 50.0% | 0.458 | 7/43 |
-| Translated vector | Pending | Pending | 78.6% (33/42) |
-| Translated vector + reranking | Pending | Pending | Pending |
+| Translated vector | 97.6% | 0.939 | 78.6% (33/42) |
+| Translated vector + reranking | 97.6% | 0.947 | 78.6% (33/42) |
+| Contextual retrieval | 96.3% | 0.907 | 78.6% (33/42) |
+
+Each of the three newer runs has 41 retrieval scores and 42 judged answers. Reranking improved MRR@5 by 0.008 over translated search with unchanged aggregate recall and accuracy. The historical baseline used a different sample.
 
 Different answer denominators. These are historical offline results. One signed
 cloud smoke test returned five sources for the Colosseum, with an unsigned 403
