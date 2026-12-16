@@ -1,6 +1,8 @@
 **
 !main.py
 !retrieval.py
+!reranking.py
 !settings.py
+!lambda_health.py
 !pyproject.toml
 !uv.lock

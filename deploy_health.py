@@ -43,7 +43,7 @@ def smoke():
             try:
                 check("http://127.0.0.1:" + port)
                 return
-            except URLError:
+            except (URLError, ConnectionError, TimeoutError):
                 time.sleep(1)
         sp.run(["docker","logs",cid])
         sys.exit("Local smoke test failed")
@@ -51,14 +51,25 @@ def smoke():
         sp.run(["docker","rm","-f",cid],check=True)
 
 def deploy():
+    if "--local" not in sys.argv:
+        preflight()
+    build_and_push()
+
+def preflight():
     account = aws("sts","get-caller-identity")["Account"]
     print("AWS account ending",account[-4:],region,name,flush=True)
     fn = ["--function-name",name]
     if aws("lambda","get-function-configuration",*fn,missing="ResourceNotFoundException"):
         sys.exit("Function already exists. No changes made. Use --verify to test an existing URL.")
+
+def build_and_push():
+    fn = ["--function-name",name]
     sp.run(["docker","buildx","build","--platform","linux/amd64","--provenance=false",
             "--sbom=false","--load","-f","Dockerfile.lambda","-t",tag,"."],check=True)
     smoke()
+    print("Local health and isolation checks passed.", flush=True)
+    if "--local" in sys.argv:
+        return
     repo = aws("ecr","describe-repositories","--repository-names",name,missing="RepositoryNotFoundException")
     if not repo:
         repo = aws("ecr","create-repository","--repository-name",name)["repository"]
@@ -109,7 +120,7 @@ def verify():
         try:
             rid = check(url)
             break
-        except URLError:
+        except (URLError, ConnectionError, TimeoutError):
             if i==7:
                 raise
             time.sleep(4)
@@ -129,8 +140,10 @@ def verify():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--verify"]:
         verify()
+    elif sys.argv[1:] == ["--local"]:
+        deploy()
     elif not sys.argv[1:]:
         deploy()
         verify()
     else:
-        sys.exit("Use no arguments for first deploy or --verify to check.")
+        sys.exit("Use --local for local testing, no arguments for first deploy or --verify to check.")
