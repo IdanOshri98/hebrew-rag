@@ -3,7 +3,7 @@ from pathlib import Path
 
 from anthropic import Anthropic
 
-from settings import settings
+from settings import get_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CORRECTNESS_LABELS = ("correct", "partial", "incorrect")
@@ -51,6 +51,7 @@ def judge_case(case, llm, instructions):
 
 
 def main():
+    settings = get_settings()
     case_path = PROJECT_ROOT / "results" / "judge_cases.json"
     prompt_path = PROJECT_ROOT / "eval" / "judge_prompt.txt"
 

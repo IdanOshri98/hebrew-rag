@@ -13,3 +13,8 @@ wheels/
 /data/raw/
 /data/clean/
 /eval/check_ask_run.txt
+# Local credentials and generated experiment artifacts
+.env.*
+!.env.example
+/data/chunk_contexts.jsonl
+/results/baseline_full_before_*.jsonl

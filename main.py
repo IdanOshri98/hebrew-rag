@@ -8,7 +8,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from anthropic import Anthropic
-from settings import settings
+from settings import get_settings
 from retrieval import build_prompt, retrieve, generate_answer
 
 app = FastAPI()
@@ -31,7 +31,11 @@ async def add_request_id(request: Request, call_next):
 
 
 def get_llm():
-    return Anthropic(api_key = settings.anthropic_api_key.get_secret_value())
+    settings = get_settings()
+
+    return Anthropic(
+        api_key=settings.anthropic_api_key.get_secret_value()
+    )
 
 def cost(usage):
     input_cost=usage.input_tokens / 1_000_000*1
@@ -207,7 +211,8 @@ def ask(body: AskRequest, req: Request, llm=Depends(get_llm)):
         raise HTTPException(status_code=400, detail="Question cannot be empty")
     
     no_info = "לא מצאתי מידע על זה במקורות"
-    chunks = retrieve(question, k=5)
+    from rag_v2 import run as retrieve_v2
+    chunks = retrieve_v2(question, llm)
     
     if not chunks:
         return {"answer": no_info, "sources":[]}

@@ -1,8 +1,8 @@
 from datetime import date
 from anthropic import Anthropic
-from settings import settings
+from settings import get_settings
 
-client = Anthropic(api_key=settings.anthropic_api_key)
+client = Anthropic(api_key=get_settings().anthropic_api_key)
 
 def get_current_date():
     return date.today().isoformat()
