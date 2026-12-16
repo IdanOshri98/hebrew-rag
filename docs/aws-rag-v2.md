@@ -23,7 +23,8 @@ even when retrieval succeeded.
 | Local evaluation | Recall@5 | MRR@5 | Answer accuracy |
 | --- | ---: | ---: | ---: |
 | Baseline | 50.0% | 0.458 | 7/43 |
-| Translated vector + reranking | 97.6% | ~0.94 | 33/42 |
+| Translated vector | Pending | Pending | 78.6% (33/42) |
+| Translated vector + reranking | Pending | Pending | Pending |
 
 Different answer denominators. These are historical offline results. One signed
 cloud smoke test returned five sources for the Colosseum, with an unsigned 403
