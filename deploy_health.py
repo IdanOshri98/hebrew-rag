@@ -25,10 +25,10 @@ def aws(*args, missing=None):
 def check(url):
     with urlopen(url + "/health", timeout=40) as r:
         if r.status != 200 or json.load(r) != {"status": "ok"} or not r.headers.get("X-Request-ID"):
-            raise ValueError("Unexpected health response")
+            raise ValueError(f"GET {url}/health: expected 200, status ok and X-Request-ID. HTTP {r.status}, X-Request-ID={r.headers.get('X-Request-ID')}")
         rid = r.headers["X-Request-ID"]
     try:
-        urlopen(Request(url + "/ask", data=b"{}"), timeout=15)
+        urlopen(Request(url + "/ask", data=b"{}", headers={"Content-Type":"application/json"}), timeout=15)
     except HTTPError as e:
         if e.code == 404:
             return rid
@@ -36,19 +36,31 @@ def check(url):
     raise ValueError("Unexpected public /ask route")
 
 def smoke():
-    cid = sp.check_output(["docker","run","-d","-p","127.0.0.1::8000",tag],text=True).strip()
+    port = int(os.getenv("HEBREW_RAG_TEST_PORT", "8000"))
+    if not 1 <= port <= 65535:
+        raise ValueError("Invalid HEBREW_RAG_TEST_PORT")
+    url = f"http://127.0.0.1:{port}"
+    print(f"Testing {url}/health and POST /ask", flush=True)
+    cid = sp.check_output(["docker", "run", "-d", "-p", f"127.0.0.1:{port}:8000", tag], text=True).strip()
     try:
-        port = sp.check_output(["docker","port",cid,"8000/tcp"],text=True).strip().split(":")[-1]
-        for _ in range(30):
+        for attempt in range(30):
             try:
-                check("http://127.0.0.1:" + port)
+                rid = check(url)
+                print("GET /health 200, POST /ask 404. Request ID:", rid)
                 return
-            except (URLError, ConnectionError, TimeoutError):
+            except HTTPError as err:
+                raise RuntimeError(f"{err.url} returned HTTP {err.code}: {err.reason}") from err
+            except (URLError, ConnectionError, TimeoutError) as err:
+                if attempt in (0, 9, 19, 29):
+                    print(f"Attempt {attempt+1}: {err!r}", flush=True)
+                if attempt == 29:
+                    raise
                 time.sleep(1)
-        sp.run(["docker","logs",cid])
-        sys.exit("Local smoke test failed")
+    except Exception:
+        sp.run(["docker", "logs", "--tail", "30", cid])
+        raise
     finally:
-        sp.run(["docker","rm","-f",cid],check=True)
+        sp.run(["docker", "rm", "-f", cid], check=True)
 
 def deploy():
     if "--local" not in sys.argv:
