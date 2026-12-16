@@ -11,7 +11,9 @@ Direct Hebrew vector search returned five unrelated passages for this question. 
 | Local experiment | Recall@5 | MRR@5 | Answer accuracy |
 | --- | ---: | ---: | ---: |
 | Direct vector search | 50.0% | 0.458 | 16.3% (7/43) |
-| Translated search + reranking | 97.6% | ≈0.94 | 78.6% (33/42) |
+| Translated vector | 97.6% | 0.939 | 78.6% (33/42) |
+| Translated vector + reranking | 97.6% | 0.947 | 78.6% (33/42) |
+| Contextual retrieval | 96.3% | 0.907 | 78.6% (33/42) |
 
 These are historical offline measurements. The answer sets differ by one case. Recall measures retrieval of an expected source. It does not measure factual accuracy or Hebrew fluency. The cloud smoke test covered one question and surfaced wording errors even with relevant sources.
 
