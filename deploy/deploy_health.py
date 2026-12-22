@@ -1,5 +1,10 @@
 """First public health deployment. Run with Python from a clean checkout."""
-import json, subprocess as sp, time, os, uuid, sys
+import json
+import subprocess as sp
+import time
+import os
+import uuid
+import sys
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError, URLError

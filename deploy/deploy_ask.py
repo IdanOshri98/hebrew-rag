@@ -1,5 +1,11 @@
 """Run locally from the project root. No secret values in CLI arguments or logs."""
-import hashlib, json, os, subprocess, sys, time, uuid
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+import uuid
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import boto3

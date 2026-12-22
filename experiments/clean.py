@@ -1,4 +1,5 @@
-import re, json
+import re
+import json
 from pathlib import Path
 
 def clean_text(content):

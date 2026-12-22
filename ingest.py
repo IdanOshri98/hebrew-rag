@@ -1,6 +1,7 @@
 import httpx
 import json
-import time, re
+import time
+import re
 from pathlib import Path
 from datetime import datetime, timezone
 

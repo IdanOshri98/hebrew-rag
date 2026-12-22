@@ -36,11 +36,11 @@ def main():
     for name in ("README.md","docs/aws-rag-v2.md"):
         p=ROOT/name
         lines=p.read_text(encoding="utf-8-sig").splitlines()
-        idx=[i for i,l in enumerate(lines) if l.startswith("| Translated") and "reranking" in l]
+        idx=[i for i,line in enumerate(lines) if line.startswith("| Translated") and "reranking" in line]
         if len(idx)!=1:
             raise SystemExit("Check table in "+name)
-        lines=[l for l in lines if not l.startswith(("| Translated","| Contextual retrieval"))]
-        i=next(i for i,l in enumerate(lines) if l.startswith(("| Direct vector","| Baseline ")))
+        lines=[line for line in lines if not line.startswith(("| Translated","| Contextual retrieval"))]
+        i=next(i for i,line in enumerate(lines) if line.startswith(("| Direct vector","| Baseline ")))
         lines[i+1:i+1]=[f"| {k} | {v} |" for k,v in metrics.items()]
         updates[p]="\n".join(lines)+"\n"
     for p,body in updates.items():
