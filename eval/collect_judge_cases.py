@@ -3,7 +3,6 @@ from pathlib import Path
 import time
 
 from anthropic import Anthropic
-from reranking import rerank_chunks
 
 from retrieval import generate_answer, retrieve, translate_query
 from settings import get_settings

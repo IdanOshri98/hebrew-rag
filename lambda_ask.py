@@ -20,7 +20,7 @@ def load_settings(ssm):
 
 
 load_settings(boto3.client("ssm"))
-from main import ask, get_status
+from main import ask, get_status  # noqa: E402 - requires SSM settings above
 
 app = FastAPI(openapi_url=None, redirect_slashes=False)
 app.add_api_route("/health", get_status, methods=["GET"])

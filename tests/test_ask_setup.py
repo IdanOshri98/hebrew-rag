@@ -1,7 +1,10 @@
 """Offline checks only. Never connects to AWS or to the external providers."""
 from unittest.mock import MagicMock, patch
 from types import SimpleNamespace
-import os, sys, json, runpy
+import os
+import sys
+import json
+import runpy
 from fastapi import Request
 from fastapi.testclient import TestClient
 from deploy import deploy_ask as d

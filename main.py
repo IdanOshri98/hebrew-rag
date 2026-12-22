@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from anthropic import Anthropic
 from settings import get_settings
-from retrieval import build_prompt, retrieve, generate_answer
+from retrieval import generate_answer
 
 app = FastAPI()
 
