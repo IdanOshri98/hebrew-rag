@@ -1,15 +1,16 @@
-import time
-import logging
-import uuid 
 import json
+import logging
+import time
+import uuid
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Depends, Request
+from anthropic import Anthropic
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from anthropic import Anthropic
+from retrieval import generate_answer
 from settings import get_settings
-from retrieval import build_prompt, retrieve, generate_answer
 
 app = FastAPI()
 
@@ -60,9 +61,10 @@ class Classification(BaseModel):
     entities: list[str]
     needs_search: bool    
     
-    
+LLMClient = Annotated[Anthropic, Depends(get_llm)]
+
 @app.post("/chat",response_model=ChatResponse)
-def chat(msg: ChatRequest, req: Request, client: Anthropic = Depends(get_llm)):
+def chat(msg: ChatRequest, req: Request, client: LLMClient):
     if not msg.text.strip():
         raise HTTPException(
             status_code=400,
@@ -101,7 +103,7 @@ def chat(msg: ChatRequest, req: Request, client: Anthropic = Depends(get_llm)):
     return {"reply": res.content[0].text}
 
 @app.post("/chat/stream")
-def chat_stream(msg: ChatRequest, req: Request, client: Anthropic = Depends(get_llm)):
+def chat_stream(msg: ChatRequest, req: Request, client: LLMClient):
     if not msg.text.strip():
         raise HTTPException(
             status_code=400,
@@ -122,10 +124,9 @@ def chat_stream(msg: ChatRequest, req: Request, client: Anthropic = Depends(get_
                 ]
             ) as stream:
             
-            for text in stream.text_stream:
-                yield text 
+                yield from stream.text_stream
                 
-            final_message = stream.get_final_message()
+                final_message = stream.get_final_message()
         
         latency=time.perf_counter() - start
 
@@ -152,7 +153,7 @@ def chat_stream(msg: ChatRequest, req: Request, client: Anthropic = Depends(get_
     
     
 @app.post("/classify")   
-def classify(msg: ChatRequest, req: Request, client: Anthropic = Depends(get_llm)):
+def classify(msg: ChatRequest, req: Request, client: LLMClient):
     if not msg.text.strip():
             raise HTTPException(
                 status_code=400,
@@ -203,7 +204,7 @@ class AskRequest(BaseModel):
 ## מחברת בין השלבים - קוראת ובודקת את השאלה ואח"כ קוראת לretieve, build_prompt ושולחת את הפרומפט לקלוד
 ## מחזירה תשובה ורשימת מקורות ורושמת בלוג את השימוש בתוקנים, עלות וזמן
 @app.post("/ask")
-def ask(body: AskRequest, req: Request, llm=Depends(get_llm)):
+def ask(body: AskRequest, req: Request, llm: LLMClient):
     started = time.perf_counter()
     question = body.question.strip()
     

@@ -1,4 +1,5 @@
 # Hebrew Travel RAG
+[![CI](https://github.com/IdanOshri98/hebrew-rag/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/IdanOshri98/hebrew-rag/actions/workflows/ci.yml)
 
 Ask a travel or culture question in Hebrew and get a Hebrew answer with numbered references to English Wikipedia passages. The FastAPI service runs on AWS Lambda as a Docker image. Its question endpoint requires a signed AWS request.
 

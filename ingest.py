@@ -1,9 +1,10 @@
-import httpx
 import json
-import time, re
+import re
+import time
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
 
+import httpx
 
 API_URL = "https://en.wikipedia.org/w/api.php"
 
@@ -84,7 +85,7 @@ def fetch_page(title):
         "title": title,
         "url": f"https://en.wikipedia.org/?curid={page_data['pageid']}",
         "content": content,
-        "fetched_at": datetime.now(timezone.utc).isoformat()
+        "fetched_at": datetime.now(UTC).isoformat()
     }
 
     with output_path.open("w", encoding="utf-8") as file:

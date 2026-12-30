@@ -1,5 +1,7 @@
 from datetime import date
+
 from anthropic import Anthropic
+
 from settings import get_settings
 
 client = Anthropic(api_key=get_settings().anthropic_api_key)

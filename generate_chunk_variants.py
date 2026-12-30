@@ -1,5 +1,6 @@
-from experiments.chunk import save_all_chunks
 from pathlib import Path
+
+from experiments.chunk import save_all_chunks
 
 check_path = Path("data/chunks_600_check.jsonl")
 save_all_chunks(output_path=check_path, max_tokens=600)

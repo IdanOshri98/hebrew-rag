@@ -1,6 +1,7 @@
 """Authenticated Lambda only. Load configuration before importing project modules."""
 import os
 import uuid
+
 import boto3
 from fastapi import FastAPI, Request
 

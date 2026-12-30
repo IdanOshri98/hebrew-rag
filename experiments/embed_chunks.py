@@ -1,10 +1,11 @@
+import argparse
 import json
 import os
-from supabase import create_client
 from pathlib import Path
+
 from dotenv import load_dotenv
 from openai import OpenAI
-import argparse
+from supabase import create_client
 
 parser = argparse.ArgumentParser(description="Embed chunks and save them to Supabase.")
 parser.add_argument("--size", type=int, choices=(300, 900))

@@ -1,12 +1,19 @@
 """Run locally from the project root. No secret values in CLI arguments or logs."""
-import hashlib, json, os, subprocess, sys, time, uuid
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+import uuid
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
 import boto3
 from botocore.auth import SigV4Auth
 from botocore.awsrequest import AWSRequest
-from botocore.httpsession import URLLib3Session
 from botocore.exceptions import ClientError
+from botocore.httpsession import URLLib3Session
 from dotenv import dotenv_values
 
 REGION, PROFILE = "eu-north-1", "hebrew-rag"

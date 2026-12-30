@@ -1,13 +1,12 @@
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 from anthropic import Anthropic
-from reranking import rerank_chunks
 
+from reranking import rerank_chunks
 from retrieval import generate_answer, retrieve, translate_query
 from settings import get_settings
-from reranking import rerank_chunks
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 NO_INFO = "לא מצאתי מידע על זה במקורות"
