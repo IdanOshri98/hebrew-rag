@@ -1,8 +1,14 @@
 """Windows, from project root. Reuses deploy_ask.py. No changes to tracked sources."""
-import ast, os, shutil, sys, time, subprocess, json, tempfile
+import json
+import os
+import shutil
+import sys
+import tempfile
 from pathlib import Path
+
 from botocore.exceptions import ClientError
 from dotenv import dotenv_values
+
 from deploy import deploy_ask as d
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,5 +101,5 @@ if __name__=="__main__":
         main(sys.argv[1] if len(sys.argv)==2 else "preview")
     except ClientError as exc:
         sys.exit(exc.operation_name+": "+exc.response["Error"]["Code"])
-    except Exception as exc:
+    except Exception as exc:    # noqa: BLE001 - Avoid exposing sensitive deployment details
         sys.exit("Failed: "+type(exc).__name__+" in "+str(exc.__traceback__.tb_next.tb_lineno if exc.__traceback__.tb_next else "setup")+". Inspect locally. Do not share credentials.")

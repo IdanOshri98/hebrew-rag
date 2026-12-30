@@ -1,9 +1,14 @@
 """First public health deployment. Run with Python from a clean checkout."""
-import json, subprocess as sp, time, os, uuid, sys
+import json
+import os
+import subprocess as sp
+import sys
+import time
+import uuid
 from pathlib import Path
-from urllib.request import urlopen, Request
-from urllib.error import HTTPError, URLError
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 os.chdir(Path(__file__).resolve().parents[1])
 region, profile = "eu-north-1", "hebrew-rag"
@@ -15,7 +20,7 @@ os.environ["AWS_PAGER"] = ""
 
 def aws(*args, missing=None):
     p = sp.run(["aws", "--profile", profile, "--region", region, "--output", "json", *args],
-               capture_output=True, encoding="utf-8", errors="replace")
+               check=False, capture_output=True, encoding="utf-8", errors="replace")
     if p.returncode:
         if missing and f"({missing})" in p.stderr:
             return None
@@ -57,7 +62,7 @@ def smoke():
                     raise
                 time.sleep(1)
     except Exception:
-        sp.run(["docker", "logs", "--tail", "30", cid])
+        sp.run(["docker", "logs", "--tail", "30", cid], check=False)
         raise
     finally:
         sp.run(["docker", "rm", "-f", cid], check=True)

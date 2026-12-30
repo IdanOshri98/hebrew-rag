@@ -1,5 +1,7 @@
-import re, json
+import json
+import re
 from pathlib import Path
+
 
 def clean_text(content):
     content = re.sub(
@@ -71,7 +73,7 @@ if __name__ == "__main__":
 
             success += 1
 
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, KeyError) as e:
             failed += 1
             print(f"Failed: {input_path.name} - {e}")
     

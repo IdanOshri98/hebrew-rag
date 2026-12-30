@@ -1,10 +1,9 @@
 
-import re
 import json
+import re
 from pathlib import Path
 
 import tiktoken
-
 
 MAX_TOKENS = 600
 OVERLAP_TOKENS = 50

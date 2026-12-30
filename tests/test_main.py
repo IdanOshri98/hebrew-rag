@@ -1,7 +1,6 @@
 from fastapi.testclient import TestClient
 
-from main import app, get_llm, Classification
-
+from main import Classification, app, get_llm
 
 client = TestClient(app)
 
@@ -13,8 +12,9 @@ class FakeUsage:
     output_tokens = 20
 
 class FakeRes:
-    usage = FakeUsage()
-    content = [FakeTextBlock()]
+    def __init__(self):
+        self.usage = FakeUsage()
+        self.content = [FakeTextBlock()]
     
 class FakeParseRes:
     usage = FakeUsage()

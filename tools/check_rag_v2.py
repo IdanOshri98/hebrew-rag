@@ -11,7 +11,7 @@ ask = next(n for n in ast.parse((root/"main.py").read_text(encoding="utf-8-sig")
            if isinstance(n,ast.FunctionDef) and n.name=="ask")
 assert "retrieve_v2(question, llm)" in ast.unparse(ask)
 assert "!rag_v2.py" in (root/"deploy/docker/Dockerfile.ask.dockerignore").read_text().splitlines()
-chunks = [dict(title=str(i),section="Intro",url="https://example.org",text="sample") for i in range(20)]
+chunks = [{"title": str(i),"section": "Intro","url": "https://example.org","text": "sample"} for i in range(20)]
 retrieval, ranking = Mock(), Mock()
 retrieval.translate_query.return_value = "English", SimpleNamespace(input_tokens=4,output_tokens=2)
 retrieval.retrieve.return_value = chunks

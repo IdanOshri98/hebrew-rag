@@ -4,6 +4,7 @@ import time
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
+
 from main import get_status
 
 app = FastAPI(openapi_url=None, redirect_slashes=False)

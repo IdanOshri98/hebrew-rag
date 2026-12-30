@@ -1,9 +1,11 @@
 from functools import lru_cache
 
-from settings import get_settings
-from openai import OpenAI
-from supabase import create_client, Client
 from anthropic import Anthropic
+from openai import OpenAI
+from supabase import Client, create_client
+
+from settings import get_settings
+
 
 @lru_cache(maxsize=1)
 def get_openai_client() -> OpenAI:
