@@ -1,5 +1,6 @@
 # Hebrew Travel RAG
 [![CI](https://github.com/IdanOshri98/hebrew-rag/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/IdanOshri98/hebrew-rag/actions/workflows/ci.yml)
+[![CD](https://github.com/IdanOshri98/hebrew-rag/actions/workflows/cd.yml/badge.svg?branch=main)](https://github.com/IdanOshri98/hebrew-rag/actions/workflows/cd.yml)
 
 Ask a travel or culture question in Hebrew and get a Hebrew answer with numbered references to English Wikipedia passages. The FastAPI service runs on AWS Lambda as a Docker image. Its question endpoint requires a signed AWS request.
 
@@ -59,6 +60,37 @@ docker run --rm -p 127.0.0.1:8000:8000 --env-file .env hebrew-rag
 Both use Lambda Web Adapter on port 8000 with separate images in ECR. The ask runtime reads five named SecureString parameters from SSM at process startup. Refresh execution environments after rotating a key. The execution role reads the parameters, while caller permissions control access to the URL. Local chat and classification routes are not exposed there.
 
 One cold signed request returned HTTP 200 with five sources. An unsigned request returned 403. CloudWatch recorded 8.358 seconds for retrieval including translation and reranking, 15.766 seconds inside the handler and 230 MB peak memory. The recorded cost field covers final generation only.
+
+## CI/CD
+
+The project uses GitHub Actions for automated testing and deployment to AWS Lambda.
+
+```mermaid
+flowchart TD
+    PR[Pull Request] --> CI[Ruff and Pytest]
+    CI --> M[Merge to protected main]
+    M --> C[CI on main]
+    C --> O[Authenticate to AWS via OIDC]
+    O --> D[Build Docker image]
+    D --> E[Push to Amazon ECR]
+    E --> L[Update AWS Lambda]
+    L --> W[Wait for deployment]
+```
+
+- **Continuous Integration:** Automated linting and testing on pull requests and pushes to main. Branch protection requires successful checks before merging.
+- **Continuous Deployment:** Successful CI runs on main trigger an automated Docker build, ECR push and Lambda update using the tested commit.
+- **Security:** GitHub authenticates to AWS through OIDC using temporary credentials and a scoped IAM role. No long-lived AWS access keys are stored in GitHub.
+- **Traceability and rollback:** Images are tagged with the Git commit SHA. Previous image digests can be used to restore earlier deployments.
+- **Verification:** The pipeline waits for Lambda to complete the update. A separate signed API smoke test can verify the live service.
+
+Run CI checks locally:
+
+```sh
+uv sync --locked
+uv run ruff check .
+uv run pytest -q
+```
+
 
 ## Checks and project map
 
